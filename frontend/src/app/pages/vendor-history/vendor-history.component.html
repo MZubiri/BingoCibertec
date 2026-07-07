@@ -47,7 +47,7 @@
               <button class="btn btn-sm btn-outline-primary" type="button" (click)="viewPdf(card)">Ver PDF</button>
               <button class="btn btn-sm btn-primary" type="button" (click)="downloadPdf(card)">Descargar</button>
               <a class="btn btn-sm btn-success" [href]="whatsappUrl(card)" target="_blank">WhatsApp</a>
-              <a class="btn btn-sm btn-outline-secondary" [href]="'/carton-virtual/' + card.serial" target="_blank">Cartón virtual</a>
+              <a class="btn btn-sm btn-outline-secondary" [href]="api.appUrl('carton-virtual/' + card.serial)" target="_blank">Cartón virtual</a>
             </div>
           </td>
         </tr>
