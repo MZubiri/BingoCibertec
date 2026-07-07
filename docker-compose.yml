@@ -26,6 +26,7 @@ services:
       - DB_USERNAME=bingo_user
       - DB_PASSWORD=CibertecBingoPass123!
       - JWT_SECRET=c1b3rt3c_B1ng0_SuperSecr3t_Prod_K3y_2026_Molinazdev
+      - APP_FRONTEND_URL=https://carlosmolina.lat
     networks:
       - coolify
     labels:
@@ -34,6 +35,8 @@ services:
       - "traefik.http.routers.bingo-backend.entrypoints=https"
       - "traefik.http.routers.bingo-backend.tls=true"
       - "traefik.http.routers.bingo-backend.tls.certresolver=letsencrypt"
+      - "traefik.http.middlewares.bingo-api-strip.stripprefix.prefixes=/bingo-api"
+      - "traefik.http.routers.bingo-backend.middlewares=bingo-api-strip"
       - "traefik.http.services.bingo-backend.loadbalancer.server.port=8080"
 
   frontend:
