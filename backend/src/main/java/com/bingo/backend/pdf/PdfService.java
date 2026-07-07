@@ -56,6 +56,9 @@ public class PdfService {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
             .withZone(ZoneId.systemDefault());
 
+    private final java.util.concurrent.ConcurrentHashMap<String, byte[]> trimmedLogoCache = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentHashMap<String, byte[]> pdfCache = new java.util.concurrent.ConcurrentHashMap<>();
+
     private final ObjectMapper objectMapper;
     private final com.bingo.backend.organization.OrganizationRepository organizationRepository;
 
@@ -63,6 +66,11 @@ public class PdfService {
     private String frontendUrl;
 
     public byte[] generate(BingoCard card) {
+        String cacheKey = card.getSerial() + "_" + card.getBuyerName() + "_" + (card.getAssignedAt() != null ? card.getAssignedAt().toEpochMilli() : 0);
+        byte[] cachedPdf = pdfCache.get(cacheKey);
+        if (cachedPdf != null) {
+            return cachedPdf;
+        }
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             // increase top margin so header doesn't feel cramped
@@ -78,7 +86,9 @@ public class PdfService {
             document.add(footerBand());
 
             document.close();
-            return out.toByteArray();
+            byte[] pdfBytes = out.toByteArray();
+            pdfCache.put(cacheKey, pdfBytes);
+            return pdfBytes;
         } catch (Exception ex) {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo generar el PDF");
         }
@@ -371,11 +381,17 @@ public class PdfService {
     }
 
     private Image trimmedLogoImage(String resourcePath) throws Exception {
+        byte[] cachedLogo = trimmedLogoCache.get(resourcePath);
+        if (cachedLogo != null) {
+            return Image.getInstance(cachedLogo);
+        }
         ClassPathResource resource = new ClassPathResource(resourcePath);
         try (InputStream input = resource.getInputStream()) {
             BufferedImage source = ImageIO.read(input);
             if (source == null) {
-                return Image.getInstance(resource.getContentAsByteArray());
+                byte[] raw = resource.getContentAsByteArray();
+                trimmedLogoCache.put(resourcePath, raw);
+                return Image.getInstance(raw);
             }
 
             int minX = source.getWidth();
@@ -401,7 +417,9 @@ public class PdfService {
             }
 
             if (maxX < minX || maxY < minY) {
-                return Image.getInstance(resource.getContentAsByteArray());
+                byte[] raw = resource.getContentAsByteArray();
+                trimmedLogoCache.put(resourcePath, raw);
+                return Image.getInstance(raw);
             }
 
             int padding = 8;
@@ -418,7 +436,9 @@ public class PdfService {
 
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             ImageIO.write(copy, "png", out);
-            return Image.getInstance(out.toByteArray());
+            byte[] croppedBytes = out.toByteArray();
+            trimmedLogoCache.put(resourcePath, croppedBytes);
+            return Image.getInstance(croppedBytes);
         }
     }
 
