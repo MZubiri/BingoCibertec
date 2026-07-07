@@ -1,6 +1,6 @@
 package com.bingo.backend.auth;
 
-import com.bingo.backend.common.OrganizationCode;
+
 import com.bingo.backend.common.Role;
 import jakarta.validation.constraints.NotBlank;
 
@@ -19,7 +19,7 @@ public final class AuthDtos {
             String username,
             String fullName,
             Role role,
-            OrganizationCode organizationCode
+            String organizationCode
     ) {
     }
 }

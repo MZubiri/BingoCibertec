@@ -14,8 +14,11 @@ import { AuthService } from '../../services/auth.service';
 export class LoginComponent {
   username = '';
   password = '';
+  serial = '';
+  showLoginForm = false;
   loading = false;
   error = '';
+  serialError = '';
 
   constructor(private auth: AuthService, private router: Router) {}
 
@@ -28,9 +31,25 @@ export class LoginComponent {
         this.router.navigateByUrl(target);
       },
       error: (err) => {
-        this.error = err?.error?.message ?? 'No se pudo iniciar sesion';
+        this.error = err?.error?.message ?? 'No se pudo iniciar sesión';
         this.loading = false;
       }
     });
+  }
+
+  playVirtual(): void {
+    this.serialError = '';
+    const clean = this.serial.trim();
+    if (!clean) {
+      this.serialError = 'Ingresa el número de tu cartón';
+      return;
+    }
+    const num = parseInt(clean, 10);
+    if (isNaN(num) || num < 1 || num > 3000) {
+      this.serialError = 'El número de cartón debe estar entre 1 y 3000';
+      return;
+    }
+    const padded = num.toString().padStart(4, '0');
+    this.router.navigateByUrl(`/carton-virtual/${padded}`);
   }
 }

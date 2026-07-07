@@ -41,7 +41,7 @@
           </div>
           <div class="preview-box mb-3" *ngIf="selectedCard">
             <p class="serial-preview mb-2">{{ selectedCard.serial }}</p>
-            <p class="mb-1"><strong>Agrupacion:</strong> {{ selectedCard.organizationCode }}</p>
+            <p class="mb-1"><strong>Sede:</strong> {{ api.formatOrg(selectedCard.organizationCode) }}</p>
             <p class="mb-1"><strong>Estado:</strong> Disponible</p>
             <p class="mb-0"><strong>Comprador:</strong> {{ buyerName || '-' }}</p>
           </div>
@@ -59,7 +59,7 @@
       <div>
         <h2 class="h4">Carton generado: {{ card.serial }}</h2>
         <p class="mb-1"><strong>Comprador:</strong> {{ card.buyerName }}</p>
-        <p class="mb-1"><strong>Agrupacion:</strong> {{ card.organizationCode }}</p>
+        <p class="mb-1"><strong>Sede:</strong> {{ api.formatOrg(card.organizationCode) }}</p>
         <p class="mb-1"><strong>Representante:</strong> {{ card.sellerName }}</p>
         <p><strong>Fecha:</strong> {{ card.assignedAt | date:'medium' }}</p>
       </div>
@@ -76,7 +76,31 @@
       <button class="btn btn-outline-primary" type="button" (click)="viewPdf()">Ver PDF</button>
       <button class="btn btn-primary" type="button" (click)="downloadPdf()">Descargar PDF</button>
       <a class="btn btn-success" [href]="whatsappUrl()" target="_blank">Compartir por WhatsApp</a>
-      <a class="btn btn-outline-secondary" [href]="'/verificar/' + card.serial" target="_blank">Verificar</a>
+      <a class="btn btn-outline-secondary" [href]="'/carton-virtual/' + card.serial" target="_blank">Cartón virtual</a>
+      <button class="btn btn-outline-danger" type="button" (click)="openCancelModal()">Anular asignación</button>
+    </div>
+  </div>
+
+  <!-- Annulment Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showCancelModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        Anular Cartón N° {{ card?.serial }}
+      </div>
+      <div class="custom-modal-body text-start">
+        <p>¿Cómo deseas anular la asignación de este cartón?</p>
+        <div class="alert alert-info py-2 small mb-0">
+          <ul class="mb-0">
+            <li class="mb-1"><strong>Anular y dejar disponible (Liberar):</strong> El cartón volverá a estar disponible para la venta. Se borrará el comprador actual y el cupo del representante se restablecerá.</li>
+            <li><strong>Anular permanentemente (Cancelar):</strong> El cartón se marcará como cancelado y no podrá utilizarse en el sorteo.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeCancelModal()">Cerrar</button>
+        <button type="button" class="btn btn-success text-white" (click)="confirmCancel(false)">Anular y dejar disponible</button>
+        <button type="button" class="btn btn-danger" (click)="confirmCancel(true)">Anular y dejar cancelado</button>
+      </div>
     </div>
   </div>
 </section>

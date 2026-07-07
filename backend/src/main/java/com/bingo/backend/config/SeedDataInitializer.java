@@ -2,7 +2,6 @@ package com.bingo.backend.config;
 
 import com.bingo.backend.auth.User;
 import com.bingo.backend.auth.UserRepository;
-import com.bingo.backend.common.OrganizationCode;
 import com.bingo.backend.common.Role;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -21,22 +20,20 @@ public class SeedDataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        createUser("admin", "Administrador General", Role.ADMIN, OrganizationCode.ADMIN, 3000);
-        createUser("geourp01", "Representante GEOURP 01", Role.VENDEDOR, OrganizationCode.GEOURP, 1000);
-        createUser("geourp02", "Representante GEOURP 02", Role.VENDEDOR, OrganizationCode.GEOURP, 1000);
-        createUser("geourp03", "Representante GEOURP 03", Role.VENDEDOR, OrganizationCode.GEOURP, 1000);
-        createUser("geourp04", "Representante GEOURP 04", Role.VENDEDOR, OrganizationCode.GEOURP, 1000);
-        createUser("civial01", "Representante CIVIAL 01", Role.VENDEDOR, OrganizationCode.CIVIAL, 1000);
-        createUser("civial02", "Representante CIVIAL 02", Role.VENDEDOR, OrganizationCode.CIVIAL, 1000);
-        createUser("civial03", "Representante CIVIAL 03", Role.VENDEDOR, OrganizationCode.CIVIAL, 1000);
-        createUser("civial04", "Representante CIVIAL 04", Role.VENDEDOR, OrganizationCode.CIVIAL, 1000);
-        createUser("aci01", "Representante ACI 01", Role.VENDEDOR, OrganizationCode.ACI, 1000);
-        createUser("aci02", "Representante ACI 02", Role.VENDEDOR, OrganizationCode.ACI, 1000);
-        createUser("aci03", "Representante ACI 03", Role.VENDEDOR, OrganizationCode.ACI, 1000);
-        createUser("aci04", "Representante ACI 04", Role.VENDEDOR, OrganizationCode.ACI, 1000);
+        createUser("admin", "Administrador General", Role.ADMIN, "ADMIN", 3000);
+        createUser("lima01", "Representante Lima Centro 01", Role.VENDEDOR, "LIMA_CENTRO", 600);
+        createUser("lima02", "Representante Lima Centro 02", Role.VENDEDOR, "LIMA_CENTRO", 600);
+        createUser("indep01", "Representante Independecia 01", Role.VENDEDOR, "INDEPENDENCIA", 600);
+        createUser("indep02", "Representante Independecia 02", Role.VENDEDOR, "INDEPENDENCIA", 600);
+        createUser("sjl01", "Representante SJL 01", Role.VENDEDOR, "SAN_JUAN_DE_LURIGANCHO", 600);
+        createUser("sjl02", "Representante SJL 02", Role.VENDEDOR, "SAN_JUAN_DE_LURIGANCHO", 600);
+        createUser("truj01", "Representante Trujillo 01", Role.VENDEDOR, "TRUJILLO", 600);
+        createUser("truj02", "Representante Trujillo 02", Role.VENDEDOR, "TRUJILLO", 600);
+        createUser("virt01", "Representante Virtual 01", Role.VENDEDOR, "VIRTUAL", 600);
+        createUser("virt02", "Representante Virtual 02", Role.VENDEDOR, "VIRTUAL", 600);
     }
 
-    private void createUser(String username, String fullName, Role role, OrganizationCode organizationCode, int quotaTotal) {
+    private void createUser(String username, String fullName, Role role, String organizationCode, int quotaTotal) {
         var existing = userRepository.findByUsername(username);
         if (existing.isPresent()) {
             User user = existing.get();

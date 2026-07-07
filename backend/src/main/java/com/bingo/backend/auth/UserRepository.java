@@ -1,6 +1,5 @@
 package com.bingo.backend.auth;
 
-import com.bingo.backend.common.OrganizationCode;
 import com.bingo.backend.common.Role;
 import java.util.List;
 import java.util.Optional;
@@ -17,7 +16,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     List<User> findByRole(Role role);
 
-    long countByOrganizationCode(OrganizationCode organizationCode);
+    long countByOrganizationCode(String organizationCode);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")

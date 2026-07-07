@@ -75,8 +75,8 @@ export class VendorHistoryComponent implements OnInit {
   }
 
   whatsappUrl(card: CardResponse): string {
-    const verifyUrl = this.api.appUrl(`verificar/${card.serial}`);
-    const text = `Hola, aquí está tu cartón de bingo:\n\nCartón N ${card.serial}\nComprador: ${card.buyerName}\n\nVerificar cartón:\n${verifyUrl}\n\nDescargar PDF:\n${this.api.publicPdfUrl(card.serial)}`;
+    const verifyUrl = this.api.appUrl(`carton-virtual/${card.serial}`);
+    const text = `Hola, aquí está tu cartón de bingo:\n\nCartón N ${card.serial}\nComprador: ${card.buyerName}\n\nCartón virtual:\n${verifyUrl}\n\nDescargar PDF:\n${this.api.publicPdfUrl(card.serial)}`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
   }
 }

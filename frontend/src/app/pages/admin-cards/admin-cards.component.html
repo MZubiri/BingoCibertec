@@ -8,10 +8,10 @@
         <input class="form-control" name="search" [(ngModel)]="search" placeholder="Serial, comprador o representante">
       </div>
       <div>
-        <label class="form-label">Agrupacion</label>
+        <label class="form-label">Sede</label>
         <select class="form-select" name="organizationCode" [(ngModel)]="organizationCode">
           <option value="">Todas</option>
-          <option *ngFor="let org of organizationOptions" [value]="org">{{ org }}</option>
+          <option *ngFor="let org of organizationOptions" [value]="org">{{ api.formatOrg(org) }}</option>
         </select>
       </div>
       <div>
@@ -40,25 +40,48 @@
     <table class="table table-sm table-hover align-middle mobile-card-table">
       <thead>
         <tr>
-          <th>Serial</th><th>Agrupacion</th><th>Estado</th><th>Comprador</th><th>Representante</th><th>Fecha</th><th></th>
+          <th>Serial</th><th>Sede</th><th>Estado</th><th>Comprador</th><th>Representante</th><th>Fecha</th><th></th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let card of cards">
           <td class="fw-bold" data-label="Serial">{{ card.serial }}</td>
-          <td data-label="Agrupacion">{{ card.organizationCode }}</td>
+           <td data-label="Sede">{{ api.formatOrg(card.organizationCode) }}</td>
           <td data-label="Estado"><span class="badge" [ngClass]="badgeClass(card.status)">{{ card.status }}</span></td>
           <td data-label="Comprador">{{ card.buyerName || '-' }}</td>
           <td data-label="Representante">{{ card.sellerName || '-' }}</td>
           <td data-label="Fecha">{{ card.assignedAt | date:'short' }}</td>
           <td class="actions-cell" data-label="Acciones">
-            <button class="btn btn-sm btn-outline-danger" type="button" *ngIf="card.status === 'ASSIGNED'" (click)="cancel(card)">
-              Cancelar
+            <button class="btn btn-sm btn-outline-danger" type="button" *ngIf="card.status === 'ASSIGNED'" (click)="openCancelModal(card)">
+              Anular
             </button>
             <span class="text-muted" *ngIf="card.status !== 'ASSIGNED'">-</span>
           </td>
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <!-- Annulment Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showCancelModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        Anular Cartón N° {{ selectedCardForCancel?.serial }}
+      </div>
+      <div class="custom-modal-body">
+        <p>¿Cómo deseas anular la asignación de este cartón?</p>
+        <div class="alert alert-info py-2 small mb-0">
+          <ul>
+            <li class="mb-1"><strong>Anular y dejar disponible (Liberar):</strong> El cartón volverá a estar disponible para la venta. Se borrará el comprador actual y el cupo del representante se restablecerá.</li>
+            <li><strong>Anular permanentemente (Cancelar):</strong> El cartón se marcará como cancelado y no podrá utilizarse en el sorteo.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeCancelModal()">Cerrar</button>
+        <button type="button" class="btn btn-success text-white" (click)="confirmCancel(false)">Anular y dejar disponible</button>
+        <button type="button" class="btn btn-danger" (click)="confirmCancel(true)">Anular y dejar cancelado</button>
+      </div>
+    </div>
   </div>
 </section>

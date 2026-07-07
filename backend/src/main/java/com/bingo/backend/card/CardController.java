@@ -12,8 +12,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
@@ -51,5 +53,13 @@ public class CardController {
                         .build()
                         .toString())
                 .body(bytes);
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public com.bingo.backend.card.CardDtos.CardResponse cancel(
+            @AuthenticationPrincipal UserPrincipal principal, 
+            @PathVariable Long id,
+            @RequestParam(value = "keepCancelled", defaultValue = "true") boolean keepCancelled) {
+        return cardService.cancelWithOptions(id, principal.user(), keepCancelled);
     }
 }

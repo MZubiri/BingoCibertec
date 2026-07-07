@@ -1,7 +1,7 @@
 package com.bingo.backend.card;
 
 import com.bingo.backend.auth.User;
-import com.bingo.backend.common.OrganizationCode;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -40,9 +40,8 @@ public class BingoCard {
     @Column(name = "numbers_signature", nullable = false, length = 64)
     private String numbersSignature;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "organization_code", nullable = false, length = 20)
-    private OrganizationCode organizationCode;
+    @Column(name = "organization_code", nullable = false, length = 50)
+    private String organizationCode;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

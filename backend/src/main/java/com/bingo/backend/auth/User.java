@@ -46,9 +46,8 @@ public class User {
     @Column(name = "quota_used", nullable = false)
     private int quotaUsed;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "organization_code", nullable = false, length = 20)
-    private OrganizationCode organizationCode;
+    @Column(name = "organization_code", nullable = false, length = 50)
+    private String organizationCode;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

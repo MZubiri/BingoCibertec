@@ -20,7 +20,8 @@ public final class AdminDtos {
     }
 
     public record OrganizationStats(
-            OrganizationCode organizationCode,
+            String organizationCode,
+            String organizationName,
             long total,
             long assigned,
             long available,
@@ -32,7 +33,7 @@ public final class AdminDtos {
             Long userId,
             String username,
             String fullName,
-            OrganizationCode organizationCode,
+            String organizationCode,
             long soldCards
     ) {
     }
@@ -40,12 +41,45 @@ public final class AdminDtos {
     public record AdminCardResponse(
             Long id,
             String serial,
-            OrganizationCode organizationCode,
+            String organizationCode,
             CardStatus status,
             String buyerName,
             String sellerName,
             Instant assignedAt,
             Instant cancelledAt
+    ) {
+    }
+
+    public record AdminUserResponse(
+            Long id,
+            String username,
+            String fullName,
+            String organizationCode,
+            int quotaTotal,
+            int quotaUsed,
+            boolean active,
+            Instant createdAt
+    ) {
+    }
+
+    public record CreateUserRequest(
+            String username,
+            String fullName,
+            String password,
+            String organizationCode,
+            int quotaTotal
+    ) {
+    }
+
+    public record UpdateUserRequest(
+            String fullName,
+            String organizationCode,
+            int quotaTotal
+    ) {
+    }
+
+    public record PasswordResetRequest(
+            String password
     ) {
     }
 }

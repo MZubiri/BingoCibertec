@@ -1,6 +1,6 @@
 package com.bingo.backend.card;
 
-import com.bingo.backend.common.OrganizationCode;
+
 import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
@@ -37,16 +37,18 @@ public interface BingoCardRepository extends JpaRepository<BingoCard, Long> {
             order by c.serial asc
             """)
     List<BingoCard> findNextAvailableForUpdate(
-            @Param("organizationCode") OrganizationCode organizationCode,
+            @Param("organizationCode") String organizationCode,
             @Param("status") CardStatus status,
             Pageable pageable
     );
 
     long countByStatus(CardStatus status);
 
-    long countByOrganizationCode(OrganizationCode organizationCode);
+    long countByOrganizationCode(String organizationCode);
 
-    long countByOrganizationCodeAndStatus(OrganizationCode organizationCode, CardStatus status);
+    long countByOrganizationCodeAndStatus(String organizationCode, CardStatus status);
+
+    long countByAssignedToId(Long userId);
 
     @EntityGraph(attributePaths = "assignedTo")
     List<BingoCard> findByAssignedToIdOrderByAssignedAtDesc(Long userId);
@@ -67,7 +69,7 @@ public interface BingoCardRepository extends JpaRepository<BingoCard, Long> {
             """)
     List<BingoCard> searchAdminCards(
             @Param("search") String search,
-            @Param("organizationCode") OrganizationCode organizationCode,
+            @Param("organizationCode") String organizationCode,
             @Param("status") CardStatus status,
             @Param("assignedFrom") java.time.Instant assignedFrom,
             @Param("assignedTo") java.time.Instant assignedTo
@@ -95,13 +97,11 @@ public interface BingoCardRepository extends JpaRepository<BingoCard, Long> {
 
     @Query("""
             select c from BingoCard c
-            where c.organizationCode = :organizationCode
-              and c.status = :status
+            where c.status = :status
               and (:search is null or c.serial like concat('%', :search, '%'))
             order by c.serial asc
             """)
     Page<BingoCard> searchAvailable(
-            @Param("organizationCode") OrganizationCode organizationCode,
             @Param("status") CardStatus status,
             @Param("search") String search,
             Pageable pageable

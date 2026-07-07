@@ -12,7 +12,7 @@ import { AdminCard, CardStatus, OrganizationCode } from '../../services/types';
 })
 export class AdminCardsComponent implements OnInit {
   cards: AdminCard[] = [];
-  organizationOptions: OrganizationCode[] = ['GEOURP', 'CIVIAL', 'ACI'];
+  organizationOptions: OrganizationCode[] = ['LIMA_CENTRO', 'INDEPENDENCIA', 'SAN_JUAN_DE_LURIGANCHO', 'TRUJILLO', 'VIRTUAL'];
   statusOptions: CardStatus[] = ['AVAILABLE', 'ASSIGNED', 'CANCELLED'];
   search = '';
   organizationCode: OrganizationCode | '' = '';
@@ -20,8 +20,10 @@ export class AdminCardsComponent implements OnInit {
   assignedFrom = '';
   assignedTo = '';
   error = '';
+  selectedCardForCancel: AdminCard | null = null;
+  showCancelModal = false;
 
-  constructor(private api: ApiService) {}
+  constructor(public api: ApiService) {}
 
   ngOnInit(): void {
     this.load();
@@ -49,11 +51,28 @@ export class AdminCardsComponent implements OnInit {
     this.load();
   }
 
-  cancel(card: AdminCard): void {
-    if (!confirm(`Cancelar carton ${card.serial}?`)) return;
-    this.api.cancelCard(card.id).subscribe({
-      next: () => this.load(),
-      error: (err) => (this.error = err?.error?.message ?? 'No se pudo cancelar el carton')
+  openCancelModal(card: AdminCard): void {
+    this.selectedCardForCancel = card;
+    this.showCancelModal = true;
+    this.error = '';
+  }
+
+  closeCancelModal(): void {
+    this.selectedCardForCancel = null;
+    this.showCancelModal = false;
+  }
+
+  confirmCancel(keepCancelled: boolean): void {
+    if (!this.selectedCardForCancel) return;
+    this.api.cancelCard(this.selectedCardForCancel.id, keepCancelled).subscribe({
+      next: () => {
+        this.closeCancelModal();
+        this.load();
+      },
+      error: (err) => {
+        this.error = err?.error?.message ?? 'No se pudo anular el cartón';
+        this.closeCancelModal();
+      }
     });
   }
 

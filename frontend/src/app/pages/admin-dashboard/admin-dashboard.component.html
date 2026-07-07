@@ -1,6 +1,14 @@
 <section class="page">
-  <h1 class="h3 mb-4">Dashboard administrador</h1>
+  <div class="d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
+    <h1 class="h3 mb-0">Dashboard administrador</h1>
+    <button class="btn btn-outline-secondary px-3 py-2 d-flex align-items-center gap-2" type="button" (click)="openConfigModal()">
+      ⚙️ Configuración
+    </button>
+  </div>
+
   <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+
   <div *ngIf="data">
     <div class="row g-3 mb-4">
       <div class="col-md-3"><div class="metric"><span>Total</span><strong>{{ data.totalCards }}</strong></div></div>
@@ -16,7 +24,7 @@
           <div class="donut-wrap">
             <div
               class="donut-chart"
-              [style.background]="'conic-gradient(#1F4E79 0 ' + assignedVisualPercent() + '%, #3F8F56 ' + assignedVisualPercent() + '% ' + (assignedVisualPercent() + availableVisualPercent()) + '%, #8B2F1C ' + (assignedVisualPercent() + availableVisualPercent()) + '% 100%)'">
+              [style.background]="'conic-gradient(#004165 0 ' + assignedVisualPercent() + '%, #69be28 ' + assignedVisualPercent() + '% ' + (assignedVisualPercent() + availableVisualPercent()) + '%, #dc3545 ' + (assignedVisualPercent() + availableVisualPercent()) + '% 100%)'">
               <div class="donut-core">
                 <strong>{{ assignedPercent() }}%</strong>
                 <span>generados</span>
@@ -37,37 +45,34 @@
       </div>
       <div class="col-lg-7">
         <div class="panel chart-panel">
-          <h2 class="h6">Cartones por agrupacion</h2>
+          <h2 class="h6">Distribución por Sede (% del total asignado)</h2>
           <div class="org-bars">
             <div class="org-bar-row" *ngFor="let org of data.organizations">
-              <div class="org-label">{{ org.organizationCode }}</div>
+              <div class="org-label">{{ org.organizationName }}</div>
               <div class="org-bar-track">
-                <div class="org-bar-generated" [style.width.%]="orgAssignedVisualPercent(org.assigned, org.total)"></div>
-                <div class="org-bar-available" [style.width.%]="orgAvailableVisualPercent(org.assigned, org.available, org.total)"></div>
+                <div class="org-bar-generated" [style.width.%]="orgAssignedPercent(org.assigned)"></div>
               </div>
-              <div class="org-bar-value">{{ org.assigned }} gen. ({{ orgAssignedPercent(org.assigned, org.total) }}%)</div>
+              <div class="org-bar-value">{{ org.assigned }} gen. ({{ orgAssignedPercent(org.assigned) }}%)</div>
             </div>
           </div>
           <div class="chart-legend">
-            <span><i class="legend-dot generated"></i>Generados</span>
-            <span><i class="legend-dot available"></i>Disponible restante</span>
+            <span><i class="legend-dot generated"></i>Participación en ventas</span>
           </div>
         </div>
       </div>
     </div>
 
     <div class="panel mb-4">
-      <h2 class="h5">Por agrupacion</h2>
+      <h2 class="h5">Ventas por Sede</h2>
       <div class="table-responsive">
         <table class="table align-middle">
-          <thead><tr><th>Agrupacion</th><th>Total</th><th>Generados</th><th>Disponibles</th><th>Cancelados</th></tr></thead>
+          <thead><tr><th>Sede</th><th>Generados (Ventas)</th><th>Cancelados</th><th>% Participación</th></tr></thead>
           <tbody>
             <tr *ngFor="let org of data.organizations">
-              <td class="fw-bold">{{ org.organizationCode }}</td>
-              <td>{{ org.total }}</td>
+              <td class="fw-bold">{{ org.organizationName }}</td>
               <td>{{ org.assigned }}</td>
-              <td>{{ org.available }}</td>
               <td>{{ org.cancelled }}</td>
+              <td>{{ orgAssignedPercent(org.assigned) }}%</td>
             </tr>
           </tbody>
         </table>
@@ -78,16 +83,42 @@
       <h2 class="h5">Representantes</h2>
       <div class="table-responsive">
         <table class="table align-middle">
-          <thead><tr><th>Representante</th><th>Agrupacion</th><th>Cartones generados</th></tr></thead>
+          <thead><tr><th>Representante</th><th>Sede</th><th>Cartones generados</th></tr></thead>
           <tbody>
             <tr *ngFor="let seller of data.sellers">
               <td>{{ seller.fullName }} <span class="text-muted small">({{ seller.username }})</span></td>
-              <td>{{ seller.organizationCode }}</td>
+              <td>{{ api.formatOrg(seller.organizationCode) }}</td>
               <td>{{ seller.soldCards }}</td>
             </tr>
           </tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <!-- Config Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showConfigModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        Configuración del Sorteo
+      </div>
+      <form (ngSubmit)="saveConfig()">
+        <div class="custom-modal-body text-start">
+          <div class="form-check form-switch mb-3">
+            <input class="form-check-input" type="checkbox" id="winNotifications" name="winNotificationsEnabled" [(ngModel)]="winNotificationsEnabled">
+            <label class="form-check-label fw-bold" for="winNotifications">
+              Notificaciones de BINGO activas
+            </label>
+            <p class="small text-muted mb-0 mt-1">
+              Si está activo, los jugadores verán el banner de BINGO y fuegos artificiales (confeti) en el cartón virtual al completar cualquier patrón.
+            </p>
+          </div>
+        </div>
+        <div class="custom-modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeConfigModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
     </div>
   </div>
 </section>

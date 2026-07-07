@@ -8,11 +8,15 @@ import { GenerateCardComponent } from './pages/generate-card/generate-card.compo
 import { VendorHistoryComponent } from './pages/vendor-history/vendor-history.component';
 import { ChangePasswordComponent } from './pages/change-password/change-password.component';
 import { VerifyComponent } from './pages/verify/verify.component';
+import { AdminUsersComponent } from './pages/admin-users/admin-users.component';
+import { AdminOrganizationsComponent } from './pages/admin-organizations/admin-organizations.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [authGuard, adminGuard] },
   { path: 'admin/cartones', component: AdminCardsComponent, canActivate: [authGuard, adminGuard] },
+  { path: 'admin/usuarios', component: AdminUsersComponent, canActivate: [authGuard, adminGuard] },
+  { path: 'admin/sedes', component: AdminOrganizationsComponent, canActivate: [authGuard, adminGuard] },
   { path: 'representante/dashboard', component: VendorDashboardComponent, canActivate: [authGuard, vendorGuard] },
   { path: 'representante/generar', component: GenerateCardComponent, canActivate: [authGuard, vendorGuard] },
   { path: 'representante/historial', component: VendorHistoryComponent, canActivate: [authGuard, vendorGuard] },
@@ -20,7 +24,8 @@ export const routes: Routes = [
   { path: 'vendedor/generar', redirectTo: 'representante/generar' },
   { path: 'vendedor/historial', redirectTo: 'representante/historial' },
   { path: 'account/change-password', component: ChangePasswordComponent, canActivate: [authGuard] },
-  { path: 'verificar/:serial', component: VerifyComponent },
+  { path: 'carton-virtual/:serial', component: VerifyComponent },
+  { path: 'verificar/:serial', redirectTo: 'carton-virtual/:serial' },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: '**', redirectTo: 'login' }
 ];

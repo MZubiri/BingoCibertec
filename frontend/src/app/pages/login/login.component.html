@@ -1,24 +1,102 @@
-<section class="login-page">
-  <div class="login-card">
-    <div class="login-brand" aria-label="Gran Bingo URP">
-      <span>Gran</span>
-      <strong>Bingo</strong>
-      <em>URP</em>
+<section class="page login-page">
+  <div class="login-container">
+    <!-- Left Panel: How to Play -->
+    <div class="info-panel">
+      <div class="cibertec-header-logo">
+        <span class="badge text-uppercase text-bg-warning px-3 py-2 mb-3">Sorteo Demo 2026</span>
+      </div>
+      <h2 class="display-6 fw-bold text-white mb-4">¿Cómo Jugar al Gran Bingo?</h2>
+      
+      <div class="step-list">
+        <div class="step-item d-flex gap-3 mb-4">
+          <div class="step-num">1</div>
+          <div>
+            <h3 class="h5 text-white mb-1">Adquiere tu cartón</h3>
+            <p class="text-white-50 small mb-0">Comunícate con un representante autorizado en cualquiera de nuestras sedes físicas o virtuales.</p>
+          </div>
+        </div>
+
+        <div class="step-item d-flex gap-3 mb-4">
+          <div class="step-num">2</div>
+          <div>
+            <h3 class="h5 text-white mb-1">Accede al Cartón Virtual</h3>
+            <p class="text-white-50 small mb-0">Escanea el código QR de tu cartón impreso o haz clic en el enlace de WhatsApp para cargarlo en pantalla.</p>
+          </div>
+        </div>
+
+        <div class="step-item d-flex gap-3 mb-4">
+          <div class="step-num">3</div>
+          <div>
+            <h3 class="h5 text-white mb-1">Juega e interactúa</h3>
+            <p class="text-white-50 small mb-0">Sigue la transmisión en vivo y marca los números en tu cartón digital. El sistema cantará <strong>¡BINGO!</strong> automáticamente si completas un patrón.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="event-details mt-5 pt-3 border-top border-white-10 text-white">
+        <div class="row g-2">
+          <div class="col-6">
+            <span class="d-block text-white-50 small">FECHA DEL EVENTO</span>
+            <strong>Martes 07 de Julio</strong>
+          </div>
+          <div class="col-6">
+            <span class="d-block text-white-50 small">HORA DE TRANSMISIÓN</span>
+            <strong>12:00 PM (Mediodía)</strong>
+          </div>
+        </div>
+      </div>
     </div>
-    <p class="text-muted mb-4">Gestion de cartones seriados</p>
-    <form (ngSubmit)="submit()">
-      <div class="mb-3">
-        <label class="form-label">Usuario</label>
-        <input class="form-control" name="username" [(ngModel)]="username" required autocomplete="username">
+
+    <!-- Right Panel: Login / Play -->
+    <div class="login-card">
+      <div class="login-brand" aria-label="Gran Bingo Cibertec">
+        <span>Gran</span>
+        <strong>Bingo</strong>
+        <em>Cibertec</em>
       </div>
-      <div class="mb-3">
-        <label class="form-label">Contraseña</label>
-        <input class="form-control" name="password" [(ngModel)]="password" type="password" required autocomplete="current-password">
-      </div>
-      <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
-      <button class="btn btn-primary w-100" type="submit" [disabled]="loading">
-        {{ loading ? 'Ingresando...' : 'Ingresar' }}
-      </button>
-    </form>
+      <p class="text-muted mb-4">
+        {{ showLoginForm ? 'Gestión de cartones seriados' : 'Plataforma oficial de juego' }}
+      </p>
+
+      <ng-container *ngIf="!showLoginForm; else credentialsForm">
+        <form (ngSubmit)="playVirtual()">
+          <div class="mb-3">
+            <label class="form-label">Ingresa el número de tu cartón para jugar</label>
+            <input class="form-control form-control-lg text-center fw-bold" name="serial" [(ngModel)]="serial" required placeholder="Ej: 0512" type="text" pattern="[0-9]*" inputmode="numeric">
+            <div class="alert alert-danger py-2 mt-2" *ngIf="serialError">{{ serialError }}</div>
+          </div>
+          <button class="btn btn-primary w-100 py-2 mt-2" type="submit">
+            Jugar Cartón Virtual
+          </button>
+        </form>
+        <div class="text-center mt-4 pt-3 border-top">
+          <button type="button" class="btn btn-link btn-sm text-decoration-none text-muted fw-bold" (click)="showLoginForm = true">
+            🔑 Acceso para Vendedores y Administradores
+          </button>
+        </div>
+      </ng-container>
+
+      <ng-template #credentialsForm>
+        <form (ngSubmit)="submit()">
+          <div class="mb-3">
+            <label class="form-label">Usuario</label>
+            <input class="form-control" name="username" [(ngModel)]="username" required placeholder="Ingresa tu usuario" autocomplete="username">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Contraseña</label>
+            <input class="form-control" name="password" [(ngModel)]="password" type="password" required placeholder="••••••••" autocomplete="current-password">
+          </div>
+          <div class="alert alert-danger py-2" *ngIf="error">{{ error }}</div>
+          <button class="btn btn-primary w-100 py-2 mt-2" type="submit" [disabled]="loading">
+            {{ loading ? 'Ingresando...' : 'Ingresar al Portal' }}
+          </button>
+        </form>
+        <div class="text-center mt-4 pt-3 border-top">
+          <button type="button" class="btn btn-link btn-sm text-decoration-none text-muted fw-bold" (click)="showLoginForm = false">
+            ← Volver al modo Jugador
+          </button>
+        </div>
+      </ng-template>
+    </div>
   </div>
 </section>

@@ -1,0 +1,155 @@
+<section class="page">
+  <div class="d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
+    <h1 class="h3 mb-0">Representantes de Ventas</h1>
+    <button class="btn btn-primary px-3 py-2" type="button" (click)="openCreateModal()">
+      + Registrar Vendedor
+    </button>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div class="alert alert-success" *ngIf="success">{{ success }}</div>
+
+  <div class="panel table-responsive mobile-card-panel">
+    <table class="table table-sm table-hover align-middle mobile-card-table">
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Nombre completo</th>
+          <th>Sede</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users">
+          <td class="fw-bold" data-label="Usuario">{{ user.username }}</td>
+          <td data-label="Nombre completo">{{ user.fullName }}</td>
+          <td data-label="Sede">{{ api.formatOrg(user.organizationCode) }}</td>
+          <td data-label="Estado">
+            <span class="badge" [class.badge-available]="user.active" [class.badge-cancelled]="!user.active">
+              {{ user.active ? 'Activo' : 'Suspendido' }}
+            </span>
+          </td>
+          <td class="actions-cell" data-label="Acciones">
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-secondary" type="button" (click)="openEditModal(user)">
+                Editar
+              </button>
+              <button class="btn btn-sm btn-outline-warning" type="button" (click)="openPasswordModal(user)">
+                Contraseña
+              </button>
+              <button class="btn btn-sm" [class.btn-outline-danger]="user.active" [class.btn-outline-success]="!user.active" type="button" (click)="toggleActive(user)">
+                {{ user.active ? 'Desactivar' : 'Activar' }}
+              </button>
+              <button class="btn btn-sm btn-danger" type="button" (click)="openDeleteModal(user)">
+                Borrar
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="users.length === 0 && !loading">
+          <td colspan="5" class="text-center py-4 text-muted">No hay representantes registrados.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Create User Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showCreateModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        Registrar Representante de Ventas
+      </div>
+      <form (ngSubmit)="create()">
+        <div class="custom-modal-body text-start">
+          <div class="mb-3">
+            <label class="form-label">Nombre de usuario (ej. lima03)</label>
+            <input class="form-control" name="username" [(ngModel)]="username" required placeholder="Nombre de usuario único">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Nombre completo</label>
+            <input class="form-control" name="fullName" [(ngModel)]="fullName" required placeholder="Nombre y Apellidos">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Contraseña inicial</label>
+            <input class="form-control" name="password" type="password" [(ngModel)]="password" required placeholder="Mínimo 6 caracteres">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Sede</label>
+            <select class="form-select" name="organizationCode" [(ngModel)]="organizationCode">
+              <option *ngFor="let org of organizationOptions" [value]="org.code">{{ org.name }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="custom-modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeCreateModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit User Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showEditModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        Editar Representante: {{ selectedUser?.username }}
+      </div>
+      <form (ngSubmit)="update()">
+        <div class="custom-modal-body text-start">
+          <div class="mb-3">
+            <label class="form-label">Nombre completo</label>
+            <input class="form-control" name="fullName" [(ngModel)]="fullName" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Sede</label>
+            <select class="form-select" name="organizationCode" [(ngModel)]="organizationCode">
+              <option *ngFor="let org of organizationOptions" [value]="org.code">{{ org.name }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="custom-modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeEditModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Password Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showPasswordModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        Restablecer Contraseña: {{ selectedUser?.username }}
+      </div>
+      <form (ngSubmit)="resetPassword()">
+        <div class="custom-modal-body">
+          <div class="mb-3">
+            <label class="form-label">Nueva contraseña</label>
+            <input class="form-control" name="password" type="password" [(ngModel)]="password" required placeholder="Escribe la nueva contraseña">
+          </div>
+        </div>
+        <div class="custom-modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="closePasswordModal()">Cancelar</button>
+          <button type="submit" class="btn btn-warning text-dark fw-bold">Restablecer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showDeleteModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header bg-danger text-white">
+        Eliminar Representante
+      </div>
+      <div class="custom-modal-body">
+        ¿Seguro que deseas eliminar el usuario <strong>{{ selectedUser?.username }}</strong> ({{ selectedUser?.fullName }})? Esta acción no se puede deshacer y fallará si el vendedor ya cuenta con cartones generados en el sorteo.
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeDeleteModal()">Cancelar</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Sí, Eliminar</button>
+      </div>
+    </div>
+  </div>
+</section>

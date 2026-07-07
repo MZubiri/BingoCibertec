@@ -41,22 +41,23 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class PdfService {
-    private static final Color GREEN = new Color(0x1E, 0x6F, 0x43);
-    private static final Color GREEN_LIGHT = new Color(0x3F, 0x8F, 0x56);
-    private static final Color BLUE = new Color(0x1F, 0x4E, 0x79);
-    private static final Color BLUE_LIGHT = new Color(0x2D, 0x6E, 0xA3);
-    private static final Color ORANGE = new Color(0xE6, 0x7E, 0x22);
-    private static final Color TERRACOTTA = new Color(0x8B, 0x2F, 0x1C);
-    private static final Color GOLD = new Color(0xD6, 0xA8, 0x32);
-    private static final Color INK = new Color(0x0B, 0x3A, 0x53);
-    private static final Color PAPER = new Color(0xFF, 0xFD, 0xF8);
-    private static final Color DETAIL = new Color(0xF4, 0xF6, 0xF7);
-    private static final Color LINE = new Color(0xC7, 0xD5, 0xDA);
+    private static final Color GREEN = new Color(0x00, 0x9A, 0xA6); // Cibertec Turquesa
+    private static final Color GREEN_LIGHT = new Color(0x69, 0xBE, 0x28); // Cibertec Lime Green
+    private static final Color BLUE = new Color(0x00, 0x41, 0x65); // Cibertec Deep Blue
+    private static final Color BLUE_LIGHT = new Color(0x00, 0x75, 0xB0); // Cibertec Blue
+    private static final Color ORANGE = new Color(0x69, 0xBE, 0x28); // Highlight Lime Green
+    private static final Color TERRACOTTA = new Color(0x00, 0x75, 0xB0); // Accent Blue
+    private static final Color GOLD = new Color(0x00, 0x9A, 0xA6); // Teal Free Circle
+    private static final Color INK = new Color(0x00, 0x41, 0x65); // Dark Blue text
+    private static final Color PAPER = new Color(0xFF, 0xFF, 0xFF); // White
+    private static final Color DETAIL = new Color(0xF4, 0xF7, 0xF9); // Light blue-gray
+    private static final Color LINE = new Color(0xC5, 0xD2, 0xD9);
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
             .withZone(ZoneId.systemDefault());
 
     private final ObjectMapper objectMapper;
+    private final com.bingo.backend.organization.OrganizationRepository organizationRepository;
 
     @Value("${app.frontend-url:http://localhost:4200}")
     private String frontendUrl;
@@ -95,25 +96,22 @@ public class PdfService {
         // add some padding so title moves down from top
         titleCell.setPaddingTop(8);
         Paragraph titleMain = new Paragraph();
-        titleMain.add(new Chunk("GRAN ", font(52, Font.BOLDITALIC, TERRACOTTA)));
-        titleMain.add(new Chunk("BINGO", font(58, Font.BOLD, INK)));
+        titleMain.add(new Chunk("GRAN ", font(50, Font.BOLDITALIC, TERRACOTTA)));
+        titleMain.add(new Chunk("BINGO", font(54, Font.BOLD, INK)));
         titleMain.setAlignment(Element.ALIGN_CENTER);
         titleMain.setSpacingBefore(8);
-        titleMain.setLeading(56);
+        titleMain.setLeading(52);
         titleCell.addElement(titleMain);
-        Paragraph titleBottom = new Paragraph("URP", font(48, Font.BOLD, GREEN));
+        Paragraph titleBottom = new Paragraph("CIBERTEC", font(44, Font.BOLD, GREEN));
         titleBottom.setAlignment(Element.ALIGN_CENTER);
-        titleBottom.setLeading(42);
+        titleBottom.setLeading(38);
         titleBottom.setSpacingBefore(4);
         titleCell.addElement(titleBottom);
 
-        // logos under the title, constrained to title column width
-        PdfPTable logos = new PdfPTable(3);
-        logos.setWidthPercentage(92);
-        logos.setWidths(new float[]{1,1,1});
-        logos.addCell(logoCell("static/logos/geourp.png", 160, 64, 0));
-        logos.addCell(logoCell("static/logos/civial.png", 96, 44, 0));
-        logos.addCell(logoCell("static/logos/aci.png", 112, 56, 0));
+        // single Cibertec logo under the title
+        PdfPTable logos = new PdfPTable(1);
+        logos.setWidthPercentage(100);
+        logos.addCell(logoCell("static/logos/cibertec.png", 180, 56, 0));
         titleCell.addElement(logos);
 
         wrapper.addCell(titleCell);
@@ -136,7 +134,7 @@ public class PdfService {
         serialTable.addCell(serialPanel);
         ticketCell.addElement(serialTable);
 
-        Image qr = qrImage(frontendUrl + "/verificar/" + card.getSerial());
+        Image qr = qrImage(frontendUrl + "/carton-virtual/" + card.getSerial());
         qr.scaleToFit(76, 76);
         qr.setAlignment(Element.ALIGN_CENTER);
         PdfPCell qrPanel = noBorderCell();
@@ -168,7 +166,7 @@ public class PdfService {
         table.setSpacingAfter(3);
         table.addCell(infoCell("Comprador", card.getBuyerName(), "\u25CB", true));
         table.addCell(infoCell("Representante", card.getAssignedTo() == null ? "-" : card.getAssignedTo().getFullName(), "\u25C8", true));
-        table.addCell(infoCell("Agrupación", card.getOrganizationCode().name(), "\u25CF", true));
+        table.addCell(infoCell("Sede", formatOrg(card.getOrganizationCode()), "\u25CF", true));
         table.addCell(infoCell("Fecha emisión", card.getAssignedAt() == null ? "-" : DATE_FORMAT.format(card.getAssignedAt()), "\u25A3", false));
         return table;
     }
@@ -205,7 +203,7 @@ public class PdfService {
             cell.setHorizontalAlignment(Element.ALIGN_CENTER);
             cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
             cell.setBackgroundColor(headerColors.get(i));
-            cell.setFixedHeight(50);
+            cell.setFixedHeight(42);
             cell.setBorderColor(GREEN);
             cell.setBorderWidth(1.2f);
             cell.setPadding(0);
@@ -223,7 +221,7 @@ public class PdfService {
                 }
                 cell.setHorizontalAlignment(Element.ALIGN_CENTER);
                 cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-                cell.setFixedHeight(80);
+                cell.setFixedHeight(68);
                 cell.setBorderColor(new Color(0x68, 0x9B, 0x70));
                 cell.setBorderWidth(0.65f);
                 cell.setPadding(0);
@@ -239,9 +237,9 @@ public class PdfService {
         table.setHorizontalAlignment(Element.ALIGN_CENTER);
         table.setWidths(new float[]{1, 1, 1});
         table.setSpacingAfter(1);
-        table.addCell(eventCell("\u25A3", "SÁBADO 20\nDE JUNIO", BLUE, true));
-        table.addCell(eventCell("\u25F7", "01:00 PM", GREEN, true));
-        table.addCell(eventCell("\u25CE", "TRANSMISIÓN\nVIRTUAL", ORANGE, false));
+        table.addCell(eventCell("\u25A3", "MARTES 07\nDE JULIO", BLUE, true));
+        table.addCell(eventCell("\u25F7", "12:00 PM", GREEN, true));
+        table.addCell(eventCell("\u25CE", "TRANSMISIÓN\nDEMO", ORANGE, false));
         return table;
     }
 
@@ -265,9 +263,7 @@ public class PdfService {
         PdfPTable table = new PdfPTable(3);
         table.setWidthPercentage(100);
         table.setWidths(new float[]{1, 1, 1});
-        table.addCell(logoCell("static/logos/geourp.png", 220, 88, 0));
-        table.addCell(logoCell("static/logos/civial.png", 88, 38, 0));
-        table.addCell(logoCell("static/logos/aci.png", 112, 56, 5));
+        table.addCell(logoCell("static/logos/cibertec.png", 220, 88, 0));
         left.addElement(table);
 
         PdfPCell right = transparentCell();
@@ -292,9 +288,9 @@ public class PdfService {
         wrapper.addCell(line);
 
         // footer phrase in uniform cursive-like font
-        Font cursive = new Font(Font.TIMES_ROMAN, 36, Font.ITALIC, BLUE);
+        Font cursive = new Font(Font.TIMES_ROMAN, 16, Font.ITALIC, BLUE);
         Paragraph phrase = new Paragraph();
-        phrase.add(new Chunk("Feliz día, papá.", cursive));
+        phrase.add(new Chunk("Frase demo para carton", cursive));
         phrase.setAlignment(Element.ALIGN_CENTER);
         PdfPCell phraseCell = transparentCell();
         phraseCell.setPaddingTop(8);
@@ -316,6 +312,13 @@ public class PdfService {
         paragraph.setLeading(12);
         cell.addElement(paragraph);
         return cell;
+    }
+
+    private String formatOrg(String code) {
+        if (code == null) return "-";
+        return organizationRepository.findById(code)
+                .map(com.bingo.backend.organization.Organization::getName)
+                .orElse(code);
     }
 
     private PdfPCell freeCell() {

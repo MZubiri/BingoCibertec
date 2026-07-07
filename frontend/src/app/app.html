@@ -1,14 +1,16 @@
 <nav class="navbar navbar-expand-lg app-nav" *ngIf="auth.isAuthenticated()">
   <div class="container-fluid">
-    <a class="navbar-brand app-brand" routerLink="/" aria-label="Gran Bingo URP">
+    <a class="navbar-brand app-brand" routerLink="/" aria-label="Gran Bingo Cibertec">
       <span>Gran</span>
       <strong>Bingo</strong>
-      <em>URP</em>
+      <em>Cibertec</em>
     </a>
     <div class="navbar-nav me-auto">
       <ng-container *ngIf="auth.role() === 'ADMIN'">
         <a class="nav-link" routerLink="/admin/dashboard">Dashboard</a>
         <a class="nav-link" routerLink="/admin/cartones">Cartones</a>
+        <a class="nav-link" routerLink="/admin/usuarios">Usuarios</a>
+        <a class="nav-link" routerLink="/admin/sedes">Sedes</a>
       </ng-container>
       <ng-container *ngIf="auth.role() === 'VENDEDOR'">
         <a class="nav-link" routerLink="/representante/dashboard">Dashboard</a>

@@ -25,6 +25,7 @@ export class GenerateCardComponent {
   error = '';
   pdfError = '';
   card: CardResponse | null = null;
+  showCancelModal = false;
 
   constructor(public api: ApiService) {}
 
@@ -118,8 +119,32 @@ export class GenerateCardComponent {
   whatsappUrl(): string {
     const serial = this.card?.serial ?? '';
     const buyer = this.card?.buyerName ?? '';
-    const verifyUrl = this.api.appUrl(`verificar/${serial}`);
-    const text = `Hola, aquí está tu cartón de bingo:\n\nCartón N ${serial}\nComprador: ${buyer}\n\nVerificar cartón:\n${verifyUrl}\n\nDescargar PDF:\n${this.api.publicPdfUrl(serial)}`;
+    const verifyUrl = this.api.appUrl(`carton-virtual/${serial}`);
+    const text = `Hola, aquí está tu cartón de bingo:\n\nCartón N ${serial}\nComprador: ${buyer}\n\nCartón virtual:\n${verifyUrl}\n\nDescargar PDF:\n${this.api.publicPdfUrl(serial)}`;
     return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  }
+
+  openCancelModal(): void {
+    if (!this.card) return;
+    this.showCancelModal = true;
+    this.error = '';
+  }
+
+  closeCancelModal(): void {
+    this.showCancelModal = false;
+  }
+
+  confirmCancel(keepCancelled: boolean): void {
+    if (!this.card) return;
+    this.api.cancelCard(this.card.id, keepCancelled).subscribe({
+      next: () => {
+        this.closeCancelModal();
+        this.generateAnother();
+      },
+      error: (err) => {
+        this.error = err?.error?.message ?? 'No se pudo anular el cartón';
+        this.closeCancelModal();
+      }
+    });
   }
 }

@@ -1,0 +1,113 @@
+<section class="page">
+  <div class="d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
+    <h1 class="h3 mb-0">Gestión de Sedes y Rangos</h1>
+    <button class="btn btn-primary px-3 py-2" type="button" (click)="openCreateModal()">
+      + Registrar Sede
+    </button>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+  <div class="alert alert-success" *ngIf="success">{{ success }}</div>
+
+  <div class="panel table-responsive mobile-card-panel">
+    <table class="table table-sm table-hover align-middle mobile-card-table">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre de Sede</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let org of organizations">
+          <td class="fw-bold" data-label="Código">{{ org.code }}</td>
+          <td data-label="Nombre de Sede">{{ org.name }}</td>
+          <td data-label="Estado">
+            <span class="badge" [class.badge-available]="org.active" [class.badge-cancelled]="!org.active">
+              {{ org.active ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td class="actions-cell" data-label="Acciones">
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-secondary" type="button" (click)="openEditModal(org)">
+                Editar
+              </button>
+              <button class="btn btn-sm" [class.btn-outline-danger]="org.active" [class.btn-outline-success]="!org.active" type="button" (click)="toggleActive(org)">
+                {{ org.active ? 'Desactivar' : 'Activar' }}
+              </button>
+              <button class="btn btn-sm btn-danger" type="button" (click)="openDeleteModal(org)">
+                Borrar
+              </button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="organizations.length === 0 && !loading">
+          <td colspan="4" class="text-center py-4 text-muted">No hay sedes registradas.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Create Org Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showCreateModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        Registrar Nueva Sede
+      </div>
+      <form (ngSubmit)="create()">
+        <div class="custom-modal-body text-start">
+          <div class="mb-3">
+            <label class="form-label">Código Único (ej. AREQUIPA)</label>
+            <input class="form-control" name="code" [(ngModel)]="code" required placeholder="Solo letras mayúsculas y guiones bajos">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Nombre Visual (ej. Arequipa)</label>
+            <input class="form-control" name="name" [(ngModel)]="name" required placeholder="Nombre descriptivo de la sede">
+          </div>
+        </div>
+        <div class="custom-modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeCreateModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Registrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Org Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showEditModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        Editar Sede: {{ selectedOrg?.code }}
+      </div>
+      <form (ngSubmit)="update()">
+        <div class="custom-modal-body text-start">
+          <div class="mb-3">
+            <label class="form-label">Nombre Visual</label>
+            <input class="form-control" name="name" [(ngModel)]="name" required>
+          </div>
+        </div>
+        <div class="custom-modal-footer">
+          <button type="button" class="btn btn-outline-secondary" (click)="closeEditModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Org Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showDeleteModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header bg-danger text-white">
+        Eliminar Sede
+      </div>
+      <div class="custom-modal-body text-start">
+        ¿Seguro que deseas eliminar la sede <strong>{{ selectedOrg?.code }}</strong> ({{ selectedOrg?.name }})? Esta acción es irreversible y fallará si la sede ya tiene representantes de venta registrados o cartones generados.
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeDeleteModal()">Cancelar</button>
+        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Sí, Eliminar</button>
+      </div>
+    </div>
+  </div>
+</section>

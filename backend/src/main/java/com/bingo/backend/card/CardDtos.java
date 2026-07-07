@@ -1,6 +1,6 @@
 package com.bingo.backend.card;
 
-import com.bingo.backend.common.OrganizationCode;
+
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import java.time.Instant;
@@ -18,7 +18,7 @@ public final class CardDtos {
 
     public record AvailableCardResponse(
             String serial,
-            OrganizationCode organizationCode,
+            String organizationCode,
             CardStatus status
     ) {
         public static AvailableCardResponse from(BingoCard card) {
@@ -40,7 +40,7 @@ public final class CardDtos {
             String serial,
             String buyerName,
             String sellerName,
-            OrganizationCode organizationCode,
+            String organizationCode,
             CardStatus status,
             String numbersJson,
             Instant assignedAt
@@ -65,7 +65,7 @@ public final class CardDtos {
             CardStatus status,
             String buyerName,
             String sellerName,
-            OrganizationCode organizationCode,
+            String organizationCode,
             Instant assignedAt,
             String numbersJson
     ) {

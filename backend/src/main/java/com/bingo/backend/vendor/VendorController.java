@@ -35,9 +35,9 @@ public class VendorController {
     @GetMapping("/dashboard")
     public VendorDashboardResponse dashboard(@AuthenticationPrincipal UserPrincipal principal) {
         var user = principal.user();
-        long total = bingoCardRepository.countByOrganizationCode(user.getOrganizationCode());
-        long assigned = bingoCardRepository.countByOrganizationCodeAndStatus(user.getOrganizationCode(), CardStatus.ASSIGNED);
-        long available = bingoCardRepository.countByOrganizationCodeAndStatus(user.getOrganizationCode(), CardStatus.AVAILABLE);
+        long total = bingoCardRepository.count();
+        long assigned = bingoCardRepository.countByStatus(CardStatus.ASSIGNED);
+        long available = bingoCardRepository.countByStatus(CardStatus.AVAILABLE);
         return new VendorDashboardResponse(
                 user.getFullName(),
                 user.getOrganizationCode(),

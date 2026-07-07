@@ -1,5 +1,5 @@
 export type Role = 'ADMIN' | 'VENDEDOR';
-export type OrganizationCode = 'GEOURP' | 'CIVIAL' | 'ACI' | 'ADMIN';
+export type OrganizationCode = 'LIMA_CENTRO' | 'INDEPENDENCIA' | 'SAN_JUAN_DE_LURIGANCHO' | 'TRUJILLO' | 'VIRTUAL' | 'ADMIN';
 export type CardStatus = 'AVAILABLE' | 'ASSIGNED' | 'CANCELLED';
 
 export interface LoginResponse {
@@ -40,7 +40,8 @@ export interface AdminDashboard {
 }
 
 export interface OrganizationStats {
-  organizationCode: OrganizationCode;
+  organizationCode: string;
+  organizationName: string;
   total: number;
   assigned: number;
   available: number;
@@ -51,7 +52,7 @@ export interface SellerStats {
   userId: number;
   username: string;
   fullName: string;
-  organizationCode: OrganizationCode;
+  organizationCode: string;
   soldCards: number;
 }
 
@@ -103,4 +104,15 @@ export interface PageResponse<T> {
   totalPages: number;
   page: number;
   size: number;
+}
+
+export interface AdminUserResponse {
+  id: number;
+  username: string;
+  fullName: string;
+  organizationCode: OrganizationCode;
+  quotaTotal: number;
+  quotaUsed: number;
+  active: boolean;
+  createdAt: string;
 }

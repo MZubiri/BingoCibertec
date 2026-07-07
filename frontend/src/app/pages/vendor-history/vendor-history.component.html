@@ -33,13 +33,13 @@
   <div class="panel table-responsive mobile-card-panel">
     <table class="table table-hover align-middle mobile-card-table">
       <thead>
-        <tr><th>Serial</th><th>Comprador</th><th>Agrupacion</th><th>Estado</th><th>Fecha</th><th></th></tr>
+        <tr><th>Serial</th><th>Comprador</th><th>Sede</th><th>Estado</th><th>Fecha</th><th></th></tr>
       </thead>
       <tbody>
         <tr *ngFor="let card of cards">
           <td class="fw-bold" data-label="Serial">{{ card.serial }}</td>
           <td data-label="Comprador">{{ card.buyerName }}</td>
-          <td data-label="Agrupacion">{{ card.organizationCode }}</td>
+          <td data-label="Sede">{{ api.formatOrg(card.organizationCode) }}</td>
           <td data-label="Estado"><span class="badge badge-assigned">{{ card.status }}</span></td>
           <td data-label="Fecha">{{ card.assignedAt | date:'short' }}</td>
           <td class="actions-cell" data-label="Acciones">
@@ -47,7 +47,7 @@
               <button class="btn btn-sm btn-outline-primary" type="button" (click)="viewPdf(card)">Ver PDF</button>
               <button class="btn btn-sm btn-primary" type="button" (click)="downloadPdf(card)">Descargar</button>
               <a class="btn btn-sm btn-success" [href]="whatsappUrl(card)" target="_blank">WhatsApp</a>
-              <a class="btn btn-sm btn-outline-secondary" [href]="'/verificar/' + card.serial" target="_blank">Verificar</a>
+              <a class="btn btn-sm btn-outline-secondary" [href]="'/carton-virtual/' + card.serial" target="_blank">Cartón virtual</a>
             </div>
           </td>
         </tr>

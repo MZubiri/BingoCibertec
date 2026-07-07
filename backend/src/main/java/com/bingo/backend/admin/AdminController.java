@@ -9,8 +9,8 @@ import com.bingo.backend.card.BingoCard;
 import com.bingo.backend.card.BingoCardRepository;
 import com.bingo.backend.card.CardService;
 import com.bingo.backend.card.CardStatus;
-import com.bingo.backend.common.OrganizationCode;
 import com.bingo.backend.common.Role;
+import com.bingo.backend.organization.OrganizationRepository;
 import com.bingo.backend.security.UserPrincipal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -34,20 +34,22 @@ public class AdminController {
     private final BingoCardRepository bingoCardRepository;
     private final UserRepository userRepository;
     private final CardService cardService;
+    private final OrganizationRepository organizationRepository;
 
     @GetMapping("/dashboard")
     public DashboardResponse dashboard() {
         long assigned = bingoCardRepository.countByStatus(CardStatus.ASSIGNED);
         long available = bingoCardRepository.countByStatus(CardStatus.AVAILABLE);
         long cancelled = bingoCardRepository.countByStatus(CardStatus.CANCELLED);
-        List<OrganizationStats> organizations = Arrays.stream(OrganizationCode.values())
-                .filter(code -> code != OrganizationCode.ADMIN)
-                .map(code -> new OrganizationStats(
-                        code,
-                        bingoCardRepository.countByOrganizationCode(code),
-                        bingoCardRepository.countByOrganizationCodeAndStatus(code, CardStatus.ASSIGNED),
-                        bingoCardRepository.countByOrganizationCodeAndStatus(code, CardStatus.AVAILABLE),
-                        bingoCardRepository.countByOrganizationCodeAndStatus(code, CardStatus.CANCELLED)
+        List<OrganizationStats> organizations = organizationRepository.findAll().stream()
+                .filter(org -> !"ADMIN".equals(org.getCode()))
+                .map(org -> new OrganizationStats(
+                        org.getCode(),
+                        org.getName(),
+                        bingoCardRepository.countByOrganizationCode(org.getCode()),
+                        bingoCardRepository.countByOrganizationCodeAndStatus(org.getCode(), CardStatus.ASSIGNED),
+                        bingoCardRepository.countByOrganizationCodeAndStatus(org.getCode(), CardStatus.AVAILABLE),
+                        bingoCardRepository.countByOrganizationCodeAndStatus(org.getCode(), CardStatus.CANCELLED)
                 ))
                 .toList();
         List<SellerStats> sellers = userRepository.findByRole(Role.VENDEDOR).stream()
@@ -65,7 +67,7 @@ public class AdminController {
     @GetMapping("/cards")
     public List<AdminCardResponse> cards(
             @RequestParam(required = false) String search,
-            @RequestParam(required = false) OrganizationCode organizationCode,
+            @RequestParam(required = false) String organizationCode,
             @RequestParam(required = false) CardStatus status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate assignedFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate assignedTo
@@ -79,8 +81,11 @@ public class AdminController {
     }
 
     @PatchMapping("/cards/{id}/cancel")
-    public Object cancel(@AuthenticationPrincipal UserPrincipal principal, @PathVariable Long id) {
-        return cardService.cancel(id, principal.user());
+    public Object cancel(
+            @AuthenticationPrincipal UserPrincipal principal, 
+            @PathVariable Long id,
+            @RequestParam(value = "keepCancelled", defaultValue = "true") boolean keepCancelled) {
+        return cardService.cancelWithOptions(id, principal.user(), keepCancelled);
     }
 
     private AdminCardResponse toAdminCard(BingoCard card) {

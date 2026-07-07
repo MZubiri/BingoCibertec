@@ -10,7 +10,8 @@ import {
   CardHistoryFilters,
   PageResponse,
   VendorDashboard,
-  VerifyResponse
+  VerifyResponse,
+  AdminUserResponse
 } from './types';
 import { apiBaseUrl, appUrl } from './api-url';
 
@@ -19,6 +20,22 @@ const API_URL = apiBaseUrl();
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   constructor(private http: HttpClient) {}
+
+  formatOrg(org: string): string {
+    if (!org) return '';
+    switch (org) {
+      case 'LIMA_CENTRO': return 'Lima Centro';
+      case 'INDEPENDENCIA': return 'Independecia';
+      case 'SAN_JUAN_DE_LURIGANCHO': return 'San Juan de Lurigancho';
+      case 'TRUJILLO': return 'Trujillo';
+      case 'VIRTUAL': return 'Virtual';
+      default: {
+        return org.split('_')
+          .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+          .join(' ');
+      }
+    }
+  }
 
   vendorDashboard(): Observable<VendorDashboard> {
     return this.http.get<VendorDashboard>(`${API_URL}/representative/dashboard`);
@@ -54,8 +71,8 @@ export class ApiService {
     });
   }
 
-  cancelCard(id: number): Observable<CardResponse> {
-    return this.http.patch<CardResponse>(`${API_URL}/admin/cards/${id}/cancel`, {});
+  cancelCard(id: number, keepCancelled: boolean = true): Observable<CardResponse> {
+    return this.http.patch<CardResponse>(`${API_URL}/cards/${id}/cancel?keepCancelled=${keepCancelled}`, {});
   }
 
   changePassword(currentPassword: string, newPassword: string, confirmPassword: string): Observable<{ message: string }> {
@@ -115,6 +132,62 @@ export class ApiService {
 
   downloadPublicPdf(serial: string, buyerName?: string | null): Observable<Blob> {
     return this.publicPdfBlob(serial);
+  }
+
+  adminUsers(): Observable<AdminUserResponse[]> {
+    return this.http.get<AdminUserResponse[]>(`${API_URL}/admin/users`);
+  }
+
+  createAdminUser(data: any): Observable<AdminUserResponse> {
+    return this.http.post<AdminUserResponse>(`${API_URL}/admin/users`, data);
+  }
+
+  updateAdminUser(id: number, data: any): Observable<AdminUserResponse> {
+    return this.http.put<AdminUserResponse>(`${API_URL}/admin/users/${id}`, data);
+  }
+
+  toggleAdminUserActive(id: number): Observable<AdminUserResponse> {
+    return this.http.patch<AdminUserResponse>(`${API_URL}/admin/users/${id}/toggle-active`, {});
+  }
+
+  resetAdminUserPassword(id: number, data: any): Observable<any> {
+    return this.http.patch<any>(`${API_URL}/admin/users/${id}/reset-password`, data);
+  }
+
+  deleteAdminUser(id: number): Observable<any> {
+    return this.http.delete<any>(`${API_URL}/admin/users/${id}`);
+  }
+
+  adminOrganizations(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/admin/organizations`);
+  }
+
+  createAdminOrganization(data: any): Observable<any> {
+    return this.http.post<any>(`${API_URL}/admin/organizations`, data);
+  }
+
+  updateAdminOrganization(code: string, data: any): Observable<any> {
+    return this.http.put<any>(`${API_URL}/admin/organizations/${code}`, data);
+  }
+
+  toggleAdminOrganizationActive(code: string): Observable<any> {
+    return this.http.patch<any>(`${API_URL}/admin/organizations/${code}/toggle-active`, {});
+  }
+
+  deleteAdminOrganization(code: string): Observable<any> {
+    return this.http.delete<any>(`${API_URL}/admin/organizations/${code}`);
+  }
+
+  winNotificationsEnabled(): Observable<{ enabled: boolean }> {
+    return this.http.get<{ enabled: boolean }>(`${API_URL}/public/configs/win-notifications`);
+  }
+
+  adminConfigs(): Observable<any[]> {
+    return this.http.get<any[]>(`${API_URL}/admin/configs`);
+  }
+
+  updateAdminConfigs(configs: any[]): Observable<any[]> {
+    return this.http.put<any[]>(`${API_URL}/admin/configs`, configs);
   }
 
   private cleanParams<T extends object>(values: T): Record<string, string> {

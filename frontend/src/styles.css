@@ -1,19 +1,19 @@
 @import 'bootstrap/dist/css/bootstrap.min.css';
 
 :root {
-  --bingo-green: #1e6f43;
-  --bingo-green-soft: #3f8f56;
-  --bingo-blue: #1f4e79;
-  --bingo-blue-soft: #2d6ea3;
-  --bingo-orange: #e67e22;
-  --bingo-terracotta: #8b2f1c;
-  --bingo-gold: #d6a832;
-  --bingo-ink: #0b3a53;
-  --bingo-paper: #fffdf8;
-  --bingo-detail: #f4f6f7;
-  --bingo-line: #c7d5da;
-  --bingo-muted: #5d6b70;
-  --bingo-shadow: 0 18px 48px rgb(11 58 83 / 10%);
+  --bingo-green: #009aa6;         /* Cibertec Turquesa */
+  --bingo-green-soft: #69be28;    /* Cibertec Lime Green */
+  --bingo-blue: #004165;          /* Cibertec Deep Blue */
+  --bingo-blue-soft: #0075b0;     /* Cibertec Blue */
+  --bingo-orange: #69be28;        /* Highlight color - Lime Green */
+  --bingo-terracotta: #0075b0;    /* Secondary accent blue */
+  --bingo-gold: #ffd700;          /* Winner gold */
+  --bingo-ink: #004165;           /* Deep Blue text */
+  --bingo-paper: #ffffff;         /* Pure white panels */
+  --bingo-detail: #f4f7f9;        /* Soft blue-gray panels */
+  --bingo-line: #c5d2d9;          /* Subtle border lines */
+  --bingo-muted: #5c6c74;
+  --bingo-shadow: 0 16px 40px rgb(0 65 101 / 8%);
 }
 
 * {
@@ -339,7 +339,7 @@ a:hover {
 
 .org-bar-row {
   display: grid;
-  grid-template-columns: 82px 1fr 160px;
+  grid-template-columns: 170px 1fr 110px;
   gap: 12px;
   align-items: center;
 }
@@ -347,6 +347,8 @@ a:hover {
 .org-label {
   font-weight: 800;
   color: var(--bingo-ink);
+  font-size: 0.9rem;
+  line-height: 1.2;
 }
 
 .org-bar-track {
@@ -486,4 +488,58 @@ a:hover {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px !important;
   }
+}
+
+/* Custom Modal Overlay Styles */
+.custom-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 40, 65, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  z-index: 1050;
+  animation: fadeIn 0.25s ease-out;
+}
+
+.custom-modal {
+  background: var(--bingo-paper);
+  border: 1px solid var(--bingo-line);
+  border-radius: 16px;
+  width: min(520px, 92%);
+  box-shadow: 0 24px 60px rgba(0, 65, 101, 0.25);
+  overflow: hidden;
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.custom-modal-header {
+  background: linear-gradient(135deg, var(--bingo-blue) 0%, var(--bingo-blue-soft) 100%);
+  color: white;
+  padding: 18px 24px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.custom-modal-body {
+  padding: 24px;
+  color: var(--bingo-ink);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.custom-modal-footer {
+  padding: 16px 24px;
+  background: var(--bingo-detail);
+  border-top: 1px solid var(--bingo-line);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

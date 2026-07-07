@@ -1,31 +1,121 @@
 <section class="page verify-page">
   <div class="panel verify-panel">
-    <h1 class="h3 mb-4">Verificacion de carton</h1>
+    <h1 class="h3 mb-5 mt-2 text-center text-sm-start">Cartón virtual</h1>
     <div class="alert alert-danger" *ngIf="error">{{ error }}</div>
+    
     <div *ngIf="data">
-      <div class="alert" [class.alert-success]="data.status === 'ASSIGNED'" [class.alert-warning]="data.status !== 'ASSIGNED'">
-        {{ data.status === 'ASSIGNED' ? 'Carton valido' : 'Carton invalido o no activo' }}
-      </div>
-      <p class="serial-badge">{{ data.serial }}</p>
-      <div class="verify-details">
-        <p><strong>Estado:</strong> {{ data.status }}</p>
-        <p><strong>Agrupacion:</strong> {{ data.organizationCode }}</p>
-        <p><strong>Comprador:</strong> {{ data.buyerName || '-' }}</p>
-        <p><strong>Representante:</strong> {{ data.sellerName || '-' }}</p>
-        <p><strong>Fecha:</strong> {{ data.assignedAt | date:'medium' }}</p>
-      </div>
+      <!-- Ticket Wrapper -->
+      <div class="premium-ticket animate-pop">
+        <!-- Ticket Top/Header -->
+        <div class="ticket-header d-flex justify-content-between align-items-center">
+          <div class="ticket-brand">
+            <span>Gran Bingo</span>
+            <strong>Cibertec</strong>
+          </div>
+          <div class="ticket-serial">
+            <span>N°</span> <strong>{{ data.serial }}</strong>
+          </div>
+        </div>
 
-      <div class="verify-actions" *ngIf="canDownloadPdf()">
-        <a class="btn btn-primary" [href]="api.publicPdfUrl(data.serial)" target="_blank">
-          Descargar PDF
-        </a>
-      </div>
+        <!-- Ticket Body: Details -->
+        <div class="ticket-body">
+          <div class="ticket-status-badge mb-3 text-center" [class.valid]="data.status === 'ASSIGNED'">
+            {{ data.status === 'ASSIGNED' ? '✓ Cartón Válido y Activo' : '✗ Cartón Inactivo' }}
+          </div>
 
-      <div class="bingo-board" *ngIf="numbers().length">
-        <div class="bingo-head" *ngFor="let letter of ['B','I','N','G','O']">{{ letter }}</div>
-        <ng-container *ngFor="let row of numbers()">
-          <div class="bingo-cell" *ngFor="let value of row" [class.free]="value === 'LIBRE'">{{ value }}</div>
-        </ng-container>
+          <div class="row g-3 text-start ticket-info-grid">
+            <div class="col-sm-6">
+              <span class="info-label">Comprador</span>
+              <strong class="info-value">{{ data.buyerName || '-' }}</strong>
+            </div>
+            <div class="col-sm-6">
+              <span class="info-label">Sede</span>
+              <strong class="info-value">{{ api.formatOrg(data.organizationCode) }}</strong>
+            </div>
+            <div class="col-sm-6">
+              <span class="info-label">Representante</span>
+              <strong class="info-value">{{ data.sellerName || '-' }}</strong>
+            </div>
+            <div class="col-sm-6">
+              <span class="info-label">Fecha Emisión</span>
+              <strong class="info-value">{{ data.assignedAt | date:'medium' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ticket Divider (Dotted line with punches) -->
+        <div class="ticket-divider">
+          <span class="punch punch-left"></span>
+          <span class="punch punch-right"></span>
+        </div>
+
+        <!-- Ticket Bottom: Interactive Board / Inactive message -->
+        <div class="ticket-board-section">
+          <ng-container *ngIf="data.status === 'ASSIGNED'; else inactiveTemplate">
+            <!-- Play Instructions -->
+            <div class="play-instructions alert alert-info py-2 px-3 mb-3 text-center" *ngIf="boardNumbers.length">
+              <p class="mb-0 small text-dark">
+                💡 <strong>¿Cómo jugar?</strong> Pulsa en los números para marcarlos como un plumón físico de bingo.
+              </p>
+            </div>
+
+            <!-- Interactive Board -->
+            <div class="bingo-board mx-auto" *ngIf="boardNumbers.length">
+              <div class="bingo-head" *ngFor="let letter of ['B','I','N','G','O']">{{ letter }}</div>
+              <ng-container *ngFor="let row of boardNumbers; let rIdx = index">
+                <button 
+                  type="button" 
+                  class="bingo-cell-btn" 
+                  *ngFor="let value of row; let cIdx = index" 
+                  [class.free]="value === 'LIBRE'"
+                  [class.marked]="marked[rIdx][cIdx]"
+                  (click)="toggleCell(rIdx, cIdx)"
+                  [disabled]="value === 'LIBRE'">
+                  {{ value }}
+                </button>
+              </ng-container>
+            </div>
+          </ng-container>
+
+          <ng-template #inactiveTemplate>
+            <div class="alert alert-warning py-3 text-center my-4 play-instructions" style="border-left-color: var(--bingo-orange) !important;">
+              <p class="mb-0 small text-dark fw-bold">
+                ⚠️ El juego virtual no está habilitado porque este cartón está inactivo, anulado o cancelado.
+              </p>
+            </div>
+          </ng-template>
+
+          <!-- Winner Banner -->
+          <div class="alert alert-success alert-bingo text-center py-3 my-4 animate-pop" *ngIf="hasWon">
+            <h2 class="h5 mb-1">🎉 ¡BINGO! 🎉</h2>
+            <p class="mb-0 small text-dark">Patrón completado: <strong>{{ winningPattern }}</strong></p>
+          </div>
+
+          <div class="verify-actions justify-content-center mt-4">
+            <a class="btn btn-primary px-4" [href]="api.publicPdfUrl(data.serial)" target="_blank" *ngIf="canDownloadPdf()">
+              Descargar PDF
+            </a>
+            <button class="btn btn-outline-secondary px-4" type="button" (click)="resetBoard()" *ngIf="data.status === 'ASSIGNED' && boardNumbers.length">
+              Reiniciar marcas
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Marks Confirmation Modal -->
+  <div class="custom-modal-backdrop" *ngIf="showResetConfirmModal">
+    <div class="custom-modal">
+      <div class="custom-modal-header">
+        Reiniciar marcas de cartón
+      </div>
+      <div class="custom-modal-body">
+        ¿Seguro que deseas reiniciar las marcas de tu cartón? Esta acción borrará todas las casillas marcadas y no se puede deshacer.
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="cancelReset()">Cancelar</button>
+        <button type="button" class="btn btn-danger" (click)="confirmReset()">Sí, reiniciar</button>
       </div>
     </div>
   </div>

@@ -13,7 +13,7 @@ export class VendorDashboardComponent implements OnInit {
   data: VendorDashboard | null = null;
   error = '';
 
-  constructor(private api: ApiService) {}
+  constructor(public api: ApiService) {}
 
   ngOnInit(): void {
     this.api.vendorDashboard().subscribe({

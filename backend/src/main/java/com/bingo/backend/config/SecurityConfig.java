@@ -44,6 +44,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/cards/*/verify").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/public/cards/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/configs/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/vendor/**").hasRole("VENDEDOR")
                         .requestMatchers("/api/representative/**").hasRole("VENDEDOR")

@@ -35,6 +35,7 @@ public class CsvCardImporter implements CommandLineRunner {
     private final BingoCardRepository bingoCardRepository;
     private final ObjectMapper objectMapper;
     private final HashService hashService;
+    private final com.bingo.backend.organization.OrganizationRepository organizationRepository;
 
     @Override
     @Transactional
@@ -82,7 +83,11 @@ public class CsvCardImporter implements CommandLineRunner {
                 card.setNumbersJson(toNumbersJson(columns));
                 card.setPositionalSignature(firma);
                 card.setNumbersSignature(hashService.sha256(normalizedNumbers(columns)));
-                card.setOrganizationCode(OrganizationCode.fromSerial(serial));
+                int serialNum = Integer.parseInt(serial);
+                String orgCode = organizationRepository.findBySerialInRange(serialNum)
+                        .map(com.bingo.backend.organization.Organization::getCode)
+                        .orElse("VIRTUAL");
+                card.setOrganizationCode(orgCode);
                 card.setStatus(CardStatus.AVAILABLE);
                 bingoCardRepository.save(card);
                 imported++;

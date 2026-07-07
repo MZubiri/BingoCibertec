@@ -76,9 +76,6 @@ public class CardService {
 
         BingoCard card = bingoCardRepository.findBySerialForUpdate(serial)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "El carton seleccionado no existe"));
-        if (card.getOrganizationCode() != user.getOrganizationCode()) {
-            throw new ApiException(HttpStatus.FORBIDDEN, "No puedes generar cartones de otra agrupacion.");
-        }
         if (card.getStatus() == CardStatus.ASSIGNED) {
             throw new ApiException(HttpStatus.CONFLICT, "Este carton ya no esta disponible. Selecciona otro.");
         }
@@ -90,7 +87,11 @@ public class CardService {
         card.setBuyerName(buyerName);
         card.setAssignedTo(user);
         card.setAssignedAt(Instant.now());
+        card.setOrganizationCode(user.getOrganizationCode());
         bingoCardRepository.save(card);
+
+        user.setQuotaUsed(user.getQuotaUsed() + 1);
+        userRepository.save(user);
 
         idempotencyRequest.setCard(card);
         idempotencyRequestRepository.save(idempotencyRequest);
@@ -106,7 +107,7 @@ public class CardService {
         String cleanSearch = StringUtils.hasText(search) ? search.trim() : null;
         Pageable pageable = PageRequest.of(safePage, safeSize);
         Page<AvailableCardResponse> result = bingoCardRepository
-                .searchAvailable(user.getOrganizationCode(), CardStatus.AVAILABLE, cleanSearch, pageable)
+                .searchAvailable(CardStatus.AVAILABLE, cleanSearch, pageable)
                 .map(AvailableCardResponse::from);
         return new PageResponse<>(
                 result.getContent(),
@@ -134,16 +135,35 @@ public class CardService {
     }
 
     @Transactional
-    public CardResponse cancel(Long cardId, User admin) {
+    public CardResponse cancelWithOptions(Long cardId, User user, boolean keepCancelled) {
         BingoCard card = bingoCardRepository.findById(cardId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Carton no encontrado"));
         if (card.getStatus() != CardStatus.ASSIGNED) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Solo se pueden cancelar cartones asignados");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Solo se pueden anular cartones asignados");
         }
-        card.setStatus(CardStatus.CANCELLED);
-        card.setCancelledAt(Instant.now());
+        if (user.getRole() != Role.ADMIN) {
+            if (card.getAssignedTo() == null || !card.getAssignedTo().getId().equals(user.getId())) {
+                throw new ApiException(HttpStatus.FORBIDDEN, "No tienes autorizacion para anular este carton");
+            }
+        }
+        if (keepCancelled) {
+            card.setStatus(CardStatus.CANCELLED);
+            card.setCancelledAt(Instant.now());
+            auditService.register(card, user, AuditAction.CARD_CANCELLED, "Carton anulado y marcado como CANCELADO");
+        } else {
+            User seller = card.getAssignedTo();
+            if (seller != null) {
+                seller.setQuotaUsed(Math.max(0, seller.getQuotaUsed() - 1));
+                userRepository.save(seller);
+            }
+            card.setStatus(CardStatus.AVAILABLE);
+            card.setBuyerName(null);
+            card.setAssignedTo(null);
+            card.setAssignedAt(null);
+            card.setCancelledAt(null);
+            auditService.register(card, user, AuditAction.CARD_CANCELLED, "Carton anulado y liberado como DISPONIBLE");
+        }
         bingoCardRepository.save(card);
-        auditService.register(card, admin, AuditAction.CARD_CANCELLED, "Carton cancelado por administrador");
         return CardResponse.from(card);
     }
 

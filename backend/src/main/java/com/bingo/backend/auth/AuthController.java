@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -43,6 +44,11 @@ public class AuthController {
         } catch (BadCredentialsException ex) {
             if (user != null) {
                 auditService.register(null, user, AuditAction.LOGIN_FAILED, "Credenciales invalidas");
+            }
+            throw ex;
+        } catch (DisabledException ex) {
+            if (user != null) {
+                auditService.register(null, user, AuditAction.LOGIN_FAILED, "Usuario desactivado");
             }
             throw ex;
         }
